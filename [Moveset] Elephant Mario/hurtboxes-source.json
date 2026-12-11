@@ -1,0 +1,312 @@
+{
+  "status": "DRAFT - NOT INSTALLED",
+  "source": "C:\\Users\\User\\Documents\\Smash\\Ultimate Mod Lab\\Animation Projects\\Elephant Mario\\Exports\\Hurtbox Draft\\Elephant - Placed Hurtboxes - 20261202.blend",
+  "hurtboxes": [
+    {
+      "label": "HB 00 - Belly and Chest",
+      "bone": "Waist",
+      "offset1": [
+        2.874307870864868,
+        1.548783779144287,
+        1.4471079111099243
+      ],
+      "offset2": [
+        2.8790595531463623,
+        1.5375672578811646,
+        -1.45685613155365
+      ],
+      "radius": 4.802735498528472,
+      "part": "collision_part_body",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 01 - Head (ears excluded)",
+      "bone": "Head",
+      "offset1": [
+        -0.0613439716398716,
+        0.622644305229187,
+        0.24247321486473083
+      ],
+      "offset2": [
+        -0.06283841282129288,
+        0.6189132928848267,
+        -0.2964474856853485
+      ],
+      "radius": 4.292118409824334,
+      "part": "collision_part_head",
+      "height": "hit_height_high"
+    },
+    {
+      "label": "HB 02 - Upper Arm L",
+      "bone": "ShoulderL",
+      "offset1": [
+        -0.6351590156555176,
+        0.054557833820581436,
+        -0.348654180765152
+      ],
+      "offset2": [
+        -0.584014892578125,
+        -0.2404974400997162,
+        -0.18043965101242065
+      ],
+      "radius": 1.9850166537934477,
+      "part": "collision_part_body",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 03 - Forearm L",
+      "bone": "ArmL",
+      "offset1": [
+        0.795491099357605,
+        -0.3255801498889923,
+        0.24643737077713013
+      ],
+      "offset2": [
+        0.80279940366745,
+        0.26696541905403137,
+        0.4891776740550995
+      ],
+      "radius": 1.5968210189239216,
+      "part": "collision_part_etc",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 04 - Hand L",
+      "bone": "HandL",
+      "offset1": [
+        0.6762979030609131,
+        -0.443556010723114,
+        0.033156637102365494
+      ],
+      "offset2": [
+        2.7728426456451416,
+        -0.6806874871253967,
+        0.09011819213628769
+      ],
+      "radius": 1.5322451603593636,
+      "part": "collision_part_etc",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 05 - Thigh L",
+      "bone": "LegL",
+      "offset1": [
+        0.9101102948188782,
+        -0.7701790928840637,
+        0.3101024925708771
+      ],
+      "offset2": [
+        0.9101102948188782,
+        -0.7701790928840637,
+        0.3101024925708771
+      ],
+      "radius": 2.7644412484171563,
+      "part": "collision_part_body_legs",
+      "height": "hit_height_low"
+    },
+    {
+      "label": "HB 06 - Lower Leg L",
+      "bone": "KneeL",
+      "offset1": [
+        -0.5063337683677673,
+        -0.1474713385105133,
+        -0.06668654084205627
+      ],
+      "offset2": [
+        -0.5003262758255005,
+        0.46238937973976135,
+        -0.062089137732982635
+      ],
+      "radius": 2.0578873037475764,
+      "part": "collision_part_body_legs",
+      "height": "hit_height_low"
+    },
+    {
+      "label": "HB 07 - Foot L",
+      "bone": "FootL",
+      "offset1": [
+        -0.7531456351280212,
+        -0.8755614757537842,
+        -0.09102325886487961
+      ],
+      "offset2": [
+        -0.7509774565696716,
+        0.6253296136856079,
+        -0.08921413123607635
+      ],
+      "radius": 2.1230199016942306,
+      "part": "collision_part_body_legs",
+      "height": "hit_height_low"
+    },
+    {
+      "label": "HB 08 - Upper Arm R",
+      "bone": "ShoulderR",
+      "offset1": [
+        -0.6351590156555176,
+        0.05455650016665459,
+        0.34865617752075195
+      ],
+      "offset2": [
+        -0.5840164422988892,
+        -0.240494042634964,
+        0.18044617772102356
+      ],
+      "radius": 1.9850186000228582,
+      "part": "collision_part_body",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 09 - Forearm R",
+      "bone": "ArmR",
+      "offset1": [
+        0.795498251914978,
+        -0.325578898191452,
+        -0.24645651876926422
+      ],
+      "offset2": [
+        0.802803099155426,
+        0.2669598460197449,
+        -0.4891963601112366
+      ],
+      "radius": 1.5968229606797444,
+      "part": "collision_part_etc",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 10 - Hand R",
+      "bone": "HandR",
+      "offset1": [
+        0.6762993931770325,
+        -0.44355741143226624,
+        -0.03315650671720505
+      ],
+      "offset2": [
+        2.772845506668091,
+        -0.6806881427764893,
+        -0.09011785686016083
+      ],
+      "radius": 1.5322450433735737,
+      "part": "collision_part_etc",
+      "height": "hit_height_center"
+    },
+    {
+      "label": "HB 11 - Thigh R",
+      "bone": "LegR",
+      "offset1": [
+        0.7020869851112366,
+        -0.7995793223381042,
+        -0.36871400475502014
+      ],
+      "offset2": [
+        0.7020869851112366,
+        -0.7995793223381042,
+        -0.36871400475502014
+      ],
+      "radius": 2.764424925244456,
+      "part": "collision_part_body_legs",
+      "height": "hit_height_low"
+    },
+    {
+      "label": "HB 12 - Lower Leg R",
+      "bone": "KneeR",
+      "offset1": [
+        -0.5045686364173889,
+        -0.16129997372627258,
+        0.04632909595966339
+      ],
+      "offset2": [
+        -0.498561292886734,
+        0.448560506105423,
+        0.04172946512699127
+      ],
+      "radius": 2.057887100590644,
+      "part": "collision_part_body_legs",
+      "height": "hit_height_low"
+    },
+    {
+      "label": "HB 13 - Foot R",
+      "bone": "FootR",
+      "offset1": [
+        -0.7531402707099915,
+        -0.8761860132217407,
+        0.09075616300106049
+      ],
+      "offset2": [
+        -0.7509720325469971,
+        0.6247034668922424,
+        0.08894720673561096
+      ],
+      "radius": 2.1230199829396055,
+      "part": "collision_part_body_legs",
+      "height": "hit_height_low"
+    },
+    {
+      "label": "HB 14 - Trunk 1",
+      "bone": "Nose_1",
+      "offset1": [
+        2.1146063804626465,
+        0.12533769011497498,
+        0.29286083579063416
+      ],
+      "offset2": [
+        2.11460280418396,
+        0.12534117698669434,
+        -0.2928540110588074
+      ],
+      "radius": 2.5106828258013505,
+      "part": "collision_part_head",
+      "height": "hit_height_high"
+    },
+    {
+      "label": "HB 15 - Trunk 2",
+      "bone": "Nose_3",
+      "offset1": [
+        2.1756181716918945,
+        0.09670192003250122,
+        1.1192478268640116e-06
+      ],
+      "offset2": [
+        2.1756181716918945,
+        0.09670192003250122,
+        1.1192478268640116e-06
+      ],
+      "radius": 2.5513190230393694,
+      "part": "collision_part_head",
+      "height": "hit_height_high"
+    },
+    {
+      "label": "HB 16 - Trunk 3",
+      "bone": "Nose_5",
+      "offset1": [
+        1.3561592102050781,
+        0.1555437296628952,
+        1.0043891052191611e-06
+      ],
+      "offset2": [
+        2.8132998943328857,
+        0.2916780412197113,
+        1.0230972975477926e-06
+      ],
+      "radius": 1.758008143450919,
+      "part": "collision_part_head",
+      "height": "hit_height_high"
+    },
+    {
+      "label": "HB 17 - Trunk 4",
+      "bone": "Nose_7",
+      "offset1": [
+        0.9487067461013794,
+        0.08142343163490295,
+        -8.51665681693703e-05
+      ],
+      "offset2": [
+        2.688305616378784,
+        0.0005267357337288558,
+        1.0018816283263732e-05
+      ],
+      "radius": 1.3227738043616162,
+      "part": "collision_part_head",
+      "height": "hit_height_high"
+    }
+  ]
+}

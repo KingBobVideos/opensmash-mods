@@ -38,7 +38,8 @@
   "UI - Echo Missing Portraits",
   "UI - Echo Moveset On Off",
   "UI - Expanded Character Grid",
-  "UI - Waluigi Portrait Layout"
+  "UI - Waluigi Portrait Layout",
+  "[Moveset] Elephant Mario"
  ],
  "mods": {
   "Adjustments - Bandana Dee": {
@@ -156,6 +157,9 @@
    "enabled": true
   },
   "[Moveset] Waluigi": {
+   "enabled": true
+  },
+  "[Moveset] Elephant Mario": {
    "enabled": true
   }
  },

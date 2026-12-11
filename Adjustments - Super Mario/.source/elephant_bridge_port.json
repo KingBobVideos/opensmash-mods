@@ -1,0 +1,10 @@
+{
+  "game_offset": "0x33ad524",
+  "signature_group_start": "0x33ad51c",
+  "signature_count": 3,
+  "plugin_signature_word": "0x178b4",
+  "before": "0xb8767908",
+  "after": "0xd503201f",
+  "evidence": "tools/skyline_seed/patches.txt: Smashline patch; all other signature groups unchanged",
+  "code_unchanged": true
+}
