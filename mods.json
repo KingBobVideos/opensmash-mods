@@ -1,0 +1,163 @@
+{
+ "order": [
+  "[Costumes] - Bowser",
+  "[Costumes] - Captain Falcon",
+  "[Costumes] - Donkey Kong",
+  "[Costumes] - King Dedede",
+  "[Costumes] - King K. Rool",
+  "[Costumes] - Mario",
+  "[Costumes] - Ness",
+  "[Moveset] Bandana Waddle Dee",
+  "[Moveset] Barrel Blast DK Echo",
+  "[Moveset] Classic Wario Echo",
+  "[Moveset] Conker",
+  "[Moveset] Cuphead",
+  "[Moveset] Dread Samus Echo",
+  "[Moveset] Goomba",
+  "[Moveset] Knuckles",
+  "[Moveset] Magolor",
+  "[Moveset] Midbus",
+  "[Moveset] Paper Mario",
+  "[Moveset] Potemkin",
+  "[Moveset] Shadow",
+  "[Moveset] Shadow Mewtwo",
+  "[Moveset] Super Mario Revamped",
+  "[Moveset] Tails",
+  "[Moveset] Tetrimino",
+  "[Moveset] Thwomp",
+  "[Moveset] Waluigi",
+  "Adjustments - Bandana Dee",
+  "Adjustments - Cuphead",
+  "Adjustments - Barrel Blast DK",
+  "Adjustments - Super Mario",
+  "Adjustments - Tetrimino",
+  "Adjustments - Waluigi",
+  "Compatibility - Cuphead and Potemkin HUD",
+  "UI - Roster",
+  "UI - Echo Controller Shortcut",
+  "UI - Echo Missing Portraits",
+  "UI - Echo Moveset On Off",
+  "UI - Expanded Character Grid",
+  "UI - Waluigi Portrait Layout"
+ ],
+ "mods": {
+  "Adjustments - Bandana Dee": {
+   "enabled": true
+  },
+  "Adjustments - Cuphead": {
+   "enabled": true
+  },
+  "Adjustments - Barrel Blast DK": {
+   "enabled": true
+  },
+  "Adjustments - Super Mario": {
+   "enabled": true
+  },
+  "Adjustments - Tetrimino": {
+   "enabled": true
+  },
+  "Adjustments - Waluigi": {
+   "enabled": true
+  },
+  "[Costumes] - Bowser": {
+   "enabled": true
+  },
+  "[Costumes] - Captain Falcon": {
+   "enabled": true
+  },
+  "Compatibility - Cuphead and Potemkin HUD": {
+   "enabled": true
+  },
+  "[Costumes] - Donkey Kong": {
+   "enabled": true
+  },
+  "[Costumes] - King Dedede": {
+   "enabled": true
+  },
+  "[Costumes] - King K. Rool": {
+   "enabled": true
+  },
+  "[Costumes] - Mario": {
+   "enabled": true
+  },
+  "[Costumes] - Ness": {
+   "enabled": true
+  },
+  "UI - Roster": {
+   "enabled": true
+  },
+  "UI - Echo Controller Shortcut": {
+   "enabled": true
+  },
+  "UI - Echo Missing Portraits": {
+   "enabled": true
+  },
+  "UI - Echo Moveset On Off": {
+   "enabled": true
+  },
+  "UI - Expanded Character Grid": {
+   "enabled": true
+  },
+  "UI - Waluigi Portrait Layout": {
+   "enabled": true
+  },
+  "[Moveset] Bandana Waddle Dee": {
+   "enabled": true
+  },
+  "[Moveset] Barrel Blast DK Echo": {
+   "enabled": true
+  },
+  "[Moveset] Classic Wario Echo": {
+   "enabled": true
+  },
+  "[Moveset] Conker": {
+   "enabled": true
+  },
+  "[Moveset] Cuphead": {
+   "enabled": true
+  },
+  "[Moveset] Dread Samus Echo": {
+   "enabled": true
+  },
+  "[Moveset] Goomba": {
+   "enabled": true
+  },
+  "[Moveset] Knuckles": {
+   "enabled": true
+  },
+  "[Moveset] Magolor": {
+   "enabled": true
+  },
+  "[Moveset] Midbus": {
+   "enabled": true
+  },
+  "[Moveset] Paper Mario": {
+   "enabled": true
+  },
+  "[Moveset] Potemkin": {
+   "enabled": true
+  },
+  "[Moveset] Shadow": {
+   "enabled": true
+  },
+  "[Moveset] Shadow Mewtwo": {
+   "enabled": true
+  },
+  "[Moveset] Super Mario Revamped": {
+   "enabled": true
+  },
+  "[Moveset] Tails": {
+   "enabled": true
+  },
+  "[Moveset] Tetrimino": {
+   "enabled": true
+  },
+  "[Moveset] Thwomp": {
+   "enabled": true
+  },
+  "[Moveset] Waluigi": {
+   "enabled": true
+  }
+ },
+ "code_patches": true
+}
