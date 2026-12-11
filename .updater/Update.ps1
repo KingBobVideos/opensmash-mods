@@ -2,12 +2,41 @@ param([string]$ModsRoot, [switch]$LibraryOnly)
 $ErrorActionPreference = 'Stop'
 $script:ExpectedRepository = 'https://github.com/KingBobVideos/opensmash-mods.git'
 
+function Install-PortableGit([string]$Destination) {
+    if (-not $Destination) { $Destination = Join-Path $env:LOCALAPPDATA 'OpenSmashMods\MinGit-2.56.1.2' }
+    $executable = Join-Path $Destination 'cmd\git.exe'
+    if (Test-Path -LiteralPath $executable -PathType Leaf) { return $executable }
+    if (Test-Path -LiteralPath $Destination) {
+        $item = Get-Item -LiteralPath $Destination -Force
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'The portable Git cache must not be a junction or symbolic link.' }
+        Assert-NoReparsePoints $Destination
+    }
+    $download = Join-Path ([IO.Path]::GetTempPath()) ('OpenSmash-MinGit-' + [Guid]::NewGuid().ToString('N') + '.zip')
+    $savedProgress = $ProgressPreference
+    try {
+        Write-Host 'Downloading portable Git (53 MB, one-time setup; no administrator install)...'
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip' -OutFile $download -TimeoutSec 300
+        $expected = 'e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28'
+        if ((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'The portable Git download failed its integrity check. No mod files were removed.' }
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+        Expand-Archive -LiteralPath $download -DestinationPath $Destination -Force
+        if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Portable Git did not extract correctly. Run setup again.' }
+    } finally {
+        $ProgressPreference = $savedProgress
+        if (Test-Path -LiteralPath $download) { Remove-Item -LiteralPath $download -Force }
+    }
+    return $executable
+}
+
 function Find-GitExecutable {
     $command = Get-Command git.exe -ErrorAction SilentlyContinue
     if ($command) { return $command.Source }
     $candidates = @(
         (Join-Path $env:ProgramFiles 'Git\cmd\git.exe'),
-        (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe')
+        (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe'),
+        (Join-Path $env:LOCALAPPDATA 'OpenSmashMods\MinGit-2.56.1.2\cmd\git.exe')
     )
     if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
         foreach ($package in @(Get-AppxPackage -Name '*CodexPrimaryRuntime*' | Sort-Object Version -Descending)) {
@@ -17,7 +46,7 @@ function Find-GitExecutable {
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
     }
-    throw 'Git is needed to update. Install Git for Windows from https://git-scm.com/download/win, then run Update.bat again.'
+    return (Install-PortableGit)
 }
 
 function Get-SafeModsDirectory([string]$Directory) {
@@ -72,8 +101,7 @@ function Sync-ModRepository {
         if ((Normalize-Repository $actualRemote) -cne (Normalize-Repository $ExpectedRemote)) {
             throw 'This folder points to a different repository. Nothing was reset or removed.'
         }
-        Write-Host 'Downloading the latest mods from the private GitHub repository...'
-        Write-Host 'GitHub may ask you to sign in with an account that can access this repository.'
+        Write-Host 'Downloading the latest mods from GitHub...'
         Invoke-GitCommand -GitArguments @('fetch', '--prune', 'origin', '+refs/heads/main:refs/remotes/origin/main')
         $targetCommit = Get-GitValue -GitArguments @('rev-parse', '--verify', 'refs/remotes/origin/main^{commit}')
         Assert-NoReparsePoints $directoryPath
@@ -133,6 +161,7 @@ try {
     if (-not $hasMutex) { throw 'This mods folder is already being updated in another window.' }
     Write-Host 'UPDATE OPENSMASH MODS' -ForegroundColor Cyan
     Write-Host 'Local changes and extra mods will be removed to match GitHub. Leave this window open.'
+    Write-Host 'The game and launcher from this installation will close before files are replaced.'
     $gitExecutable = Find-GitExecutable
     Sync-ModRepository -Directory $directoryPath -GitExecutable $gitExecutable -ExpectedRemote $script:ExpectedRepository -BeforeReset { param($folder) Stop-ThisOpenSmash $folder }
     Apply-OpenSmashMods $directoryPath
