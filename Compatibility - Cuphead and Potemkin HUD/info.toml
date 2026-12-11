@@ -1,0 +1,5 @@
+display_name = "Cuphead + Potemkin HUD Compatibility"
+authors = "Ultimate+; original HUDs by their respective authors"
+version = "1.0.0"
+category = "UI"
+description = "Shared HUD archive preserving Cuphead meter and Potemkin tension/overlays."
