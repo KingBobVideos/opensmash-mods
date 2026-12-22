@@ -1,14 +1,8 @@
 Elephant Mario body layout — Luigi c120 only
 
-Installs 18 user-placed hurtbox capsules, including four trunk capsules. No ear capsules.
-Uses the native full-list reset audited against the installed 13.0.5 binary; startup signatures disable the change on unsupported text. Restores the custom defaults after native reset, without resetting hurtbox status every frame.
-Source: Codex workspace work/migration-1305/elephant-body.
-Rebuild: work/migration-1305/build-elephant-body.ps1.
+This folder supplies the Elephant assets for [Moveset] Super Mario. The single super_mario.nro handles the swap, hurtbox reset and attacks. Keep the two folders and Adjustments - Super Mario enabled together.
+Source and rebuild instructions are in Ultimate Mod Lab/Tools/Rust/Projects/super-mario. The module uses the 18 original capsule definitions, including four trunk capsules. Training verified 18 records with distinct collision handles and four moving trunk bounds during jab one. Individual incoming hit tests were not performed.
 Layout authoring copy and JSON: Animation Projects/Elephant Mario/Exports/Hurtbox Draft.
-This full moveset folder includes models, animations and the body/hurtbox plugin. Disable the entire folder to disable Elephant Mario. Do not disable it expecting only a hurtbox change.
-Build/offline checks passed; in-game verification pending.
-
-Consolidated in the Lab on 2026-12-10. Former asset folder: Experiment - Elephant Mario Luigi c120. Former body folder: Adjustments - Elephant Mario. In OpenSmash, Adjustments - Super Mario/elephant_forms.nro connects Super Mario and this fighter.
 
 OpenSmash compatibility (2026-12-11): removed 7,602 legacy Luigi visibility nodes targeting meshes absent from Elephant, across 284 body clips. Normalized the dummy-body visibility channel from c00bodyShape to the game controller name c00body in 46 clips. Bone transforms and authored valid Elephant visibility keys are preserved. Lab originals remain unchanged.
 

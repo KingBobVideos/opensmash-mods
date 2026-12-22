@@ -21,7 +21,7 @@
   "[Moveset] Potemkin",
   "[Moveset] Shadow",
   "[Moveset] Shadow Mewtwo",
-  "[Moveset] Super Mario Revamped",
+  "[Moveset] Super Mario",
   "[Moveset] Tails",
   "[Moveset] Tetrimino",
   "[Moveset] Thwomp",
@@ -144,7 +144,7 @@
   "[Moveset] Shadow Mewtwo": {
    "enabled": true
   },
-  "[Moveset] Super Mario Revamped": {
+  "[Moveset] Super Mario": {
    "enabled": true
   },
   "[Moveset] Tails": {

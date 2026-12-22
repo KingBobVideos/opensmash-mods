@@ -14,7 +14,10 @@
     "fighter/luigi/kirbycopy/c120/sound": "fighter/luigi/kirbycopy/c00/sound"
   },
   "new-dir-files": {
-    "fighter/luigi/cmn/effect": ["effect/fighter/luigi/trail/tex_elp_swipe1.nutexb","effect/fighter/luigi/trail/tex_elp_swipe2.nutexb"],
+    "fighter/luigi/cmn/effect": [
+      "effect/fighter/luigi/trail/tex_elp_swipe1.nutexb",
+      "effect/fighter/luigi/trail/tex_elp_swipe2.nutexb"
+    ],
     "fighter/luigi/c120": [
       "fighter/luigi/model/body/c120/MarioElpBodyMat_Alb.png.nutexb",
       "fighter/luigi/model/body/c120/MarioElpCapMat_Alb.png.nutexb",
@@ -596,7 +599,8 @@
       "fighter/luigi/motion/fireball/c120/d01bullexitl.nuanmb",
       "fighter/luigi/motion/fireball/c120/d01bullretreat.nuanmb",
       "fighter/luigi/motion/fireball/c120/d01bullretreatl.nuanmb",
-      "fighter/luigi/model/fireball/c120/elephantwater.nutexb"
+      "fighter/luigi/model/fireball/c120/elephantwater.nutexb",
+      "fighter/luigi/model/body/c120/elp_entry_bloom.nutexb"
     ],
     "fighter/luigi/result/c120": [],
     "fighter/luigi/kirbycopy/c120": [],
