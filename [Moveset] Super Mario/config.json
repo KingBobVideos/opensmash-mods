@@ -575,7 +575,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c40.tonelabel",
       "fighter/mario/model/body/c40/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c40/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c40/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c40/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c40/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c40/def_mario_001_col.nutexb",
+      "fighter/mario/model/cappy/c40/def_mario_001_nor.nutexb",
+      "fighter/mario/model/cappy/c40/def_mario_001_prm.nutexb"
     ],
     "fighter/mario/result/c40": [],
     "fighter/mario/kirbycopy/c40": [
@@ -1090,7 +1094,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c41.tonelabel",
       "fighter/mario/model/body/c41/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c41/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c41/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c41/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c41/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c41/def_mario_001_col.nutexb",
+      "fighter/mario/model/cappy/c41/def_mario_001_nor.nutexb",
+      "fighter/mario/model/cappy/c41/def_mario_001_prm.nutexb"
     ],
     "fighter/mario/result/c41": [],
     "fighter/mario/kirbycopy/c41": [
@@ -1605,7 +1613,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c42.tonelabel",
       "fighter/mario/model/body/c42/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c42/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c42/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c42/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c42/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c42/def_mario_001_col.nutexb",
+      "fighter/mario/model/cappy/c42/def_mario_001_nor.nutexb",
+      "fighter/mario/model/cappy/c42/def_mario_001_prm.nutexb"
     ],
     "fighter/mario/result/c42": [],
     "fighter/mario/kirbycopy/c42": [
@@ -2120,7 +2132,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c43.tonelabel",
       "fighter/mario/model/body/c43/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c43/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c43/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c43/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c43/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c43/def_mario_001_col.nutexb",
+      "fighter/mario/model/cappy/c43/def_mario_001_nor.nutexb",
+      "fighter/mario/model/cappy/c43/def_mario_001_prm.nutexb"
     ],
     "fighter/mario/result/c43": [],
     "fighter/mario/kirbycopy/c43": [
@@ -2635,7 +2651,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c44.tonelabel",
       "fighter/mario/model/body/c44/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c44/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c44/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c44/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c44/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c44/def_mario_001_col.nutexb",
+      "fighter/mario/model/cappy/c44/def_mario_001_nor.nutexb",
+      "fighter/mario/model/cappy/c44/def_mario_001_prm.nutexb"
     ],
     "fighter/mario/result/c44": [],
     "fighter/mario/kirbycopy/c44": [
@@ -3150,7 +3170,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c45.tonelabel",
       "fighter/mario/model/body/c45/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c45/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c45/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c45/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c45/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c45/def_mario_001_col.nutexb",
+      "fighter/mario/model/cappy/c45/def_mario_001_nor.nutexb",
+      "fighter/mario/model/cappy/c45/def_mario_001_prm.nutexb"
     ],
     "fighter/mario/result/c45": [],
     "fighter/mario/kirbycopy/c45": [
@@ -3665,7 +3689,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c46.tonelabel",
       "fighter/mario/model/body/c46/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c46/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c46/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c46/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c46/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c46/def_mario_b_001_col.nutexb",
+      "fighter/mario/model/cappy/c46/def_mario_b_001_nor.nutexb",
+      "fighter/mario/model/cappy/c46/def_mario_b_001_prm.nutexb"
     ],
     "fighter/mario/result/c46": [],
     "fighter/mario/kirbycopy/c46": [
@@ -4180,7 +4208,11 @@
       "sound/bank/fighter_voice/vc_mario_cheer_c47.tonelabel",
       "fighter/mario/model/body/c47/def_mariot_000_col.nutexb",
       "fighter/mario/model/body/c47/def_mariot_000_prm.nutexb",
-      "fighter/mario/model/body/c47/def_mariot_000_nor.nutexb"
+      "fighter/mario/model/body/c47/def_mariot_000_nor.nutexb",
+      "fighter/mario/motion/body/c47/cappy_capture.nuanmb",
+      "fighter/mario/model/cappy/c47/def_mariot_000_col.nutexb",
+      "fighter/mario/model/cappy/c47/def_mariot_000_nor.nutexb",
+      "fighter/mario/model/cappy/c47/def_mariot_000_prm.nutexb"
     ],
     "fighter/mario/result/c47": [],
     "fighter/mario/kirbycopy/c47": [
@@ -7184,6 +7216,15 @@
       "fighter/mario/motion/pump/c45/d03speciallwwait.nuanmb",
       "fighter/mario/motion/pump/c46/d03speciallwwait.nuanmb",
       "fighter/mario/motion/pump/c47/d03speciallwwait.nuanmb"
+    ],
+    "fighter/mario/motion/body/c40/cappy_capture.nuanmb": [
+      "fighter/mario/motion/body/c41/cappy_capture.nuanmb",
+      "fighter/mario/motion/body/c42/cappy_capture.nuanmb",
+      "fighter/mario/motion/body/c43/cappy_capture.nuanmb",
+      "fighter/mario/motion/body/c44/cappy_capture.nuanmb",
+      "fighter/mario/motion/body/c45/cappy_capture.nuanmb",
+      "fighter/mario/motion/body/c46/cappy_capture.nuanmb",
+      "fighter/mario/motion/body/c47/cappy_capture.nuanmb"
     ]
   }
 }
