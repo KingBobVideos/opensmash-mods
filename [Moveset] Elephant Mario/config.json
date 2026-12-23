@@ -600,7 +600,8 @@
       "fighter/luigi/motion/fireball/c120/d01bullretreat.nuanmb",
       "fighter/luigi/motion/fireball/c120/d01bullretreatl.nuanmb",
       "fighter/luigi/model/fireball/c120/elephantwater.nutexb",
-      "fighter/luigi/model/body/c120/elp_entry_bloom.nutexb"
+      "fighter/luigi/model/body/c120/elp_entry_bloom.nutexb",
+      "fighter/luigi/motion/body/c120/d00watercharge.nuanmb"
     ],
     "fighter/luigi/result/c120": [],
     "fighter/luigi/kirbycopy/c120": [],
