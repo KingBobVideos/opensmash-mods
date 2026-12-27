@@ -1,0 +1,271 @@
+use super::*;
+use smash::lua2cpp::L2CWeaponCommon;
+use smash::lib::L2CAgent;
+pub static mut ARTICLE:i32=-1;
+static mut SPAWNED:[bool;8]=[false;8];
+const NO_BALL:u32=u32::MAX;
+static mut CURRENT_IDS:[u32;8]=[NO_BALL;8];
+#[derive(Clone,Copy)]
+struct Flight { trail_tick:u32, spin:f32, attack_started:bool, detached:bool, guided:bool, pos:Vector3f, vx:f32, vy:f32, age:u32, effect:u32, born:u32, refresh_attack:bool, volley_cooldown:u32 }
+const FLIGHT:Flight=Flight{trail_tick:0,spin:0.0,attack_started:false,detached:false,guided:false,pos:Vector3f{x:0.0,y:0.0,z:0.0},vx:0.0,vy:0.0,age:0,effect:0,born:0,refresh_attack:false,volley_cooldown:0};
+static mut FLIGHTS:[Flight;8]=[FLIGHT;8];
+pub unsafe fn active(i:usize)->bool{CURRENT_IDS[i]!=NO_BALL && app::sv_battle_object::is_active(CURRENT_IDS[i])}
+pub unsafe fn independent(i:usize)->bool{FLIGHTS[i].detached}
+pub unsafe fn prepare_swing(i:usize,guarantee:bool,frame:f32){
+ // Release from the current toss position and velocity without pulling toward the racket.
+ if guarantee{detach(i,frame);}
+ FLIGHTS[i].detached=true;FLIGHTS[i].guided=false;
+}
+pub unsafe fn strike(b:*mut BattleObjectModuleAccessor,i:usize,contact:Vector3f,guarantee:bool){
+ if !active(i){return;}
+ let p=FLIGHTS[i].pos;
+ if !guarantee && (p.x-contact.x).powi(2)+(p.y-contact.y).powi(2)+(p.z-contact.z).powi(2)>81.0{return;}
+ let flight=&mut FLIGHTS[i];flight.guided=false;
+ // Aim at contact: neutral -20, full up +45, full down -65 degrees.
+ let stick=ControlModule::get_stick_y(b).clamp(-1.0,1.0);
+ let aim=if stick.abs()<0.15{0.0}else{stick.signum()*(stick.abs()-0.15)/0.85};
+ let angle=if aim>=0.0{-20.0+65.0*aim}else{-20.0+45.0*aim};
+ let radians=angle.to_radians();
+ flight.vx=PostureModule::lr(b)*4.5*radians.cos();flight.vy=4.5*radians.sin();flight.age=0;flight.born=0;flight.refresh_attack=true;flight.volley_cooldown=12;
+ let weapon=app::sv_battle_object::module_accessor(CURRENT_IDS[i]);
+ TeamModule::set_team(weapon,TeamModule::team_no(b) as i32,true);TeamModule::set_team_owner_id(weapon,(*b).battle_object_id);
+}
+pub unsafe fn detach(i:usize,frame:f32)->bool{
+ if !SPAWNED[i]{return false;}
+ if FLIGHTS[i].detached{return true;}
+ let t=((frame-RELEASE)/(CATCH-RELEASE)).clamp(0.0,1.0);
+ FLIGHTS[i]=Flight{effect:FLIGHTS[i].effect,spin:FLIGHTS[i].spin,attack_started:FLIGHTS[i].attack_started,detached:true,pos:BALLS[i].position,vy:4.0*HEIGHT*(1.0-2.0*t)/(CATCH-RELEASE),..FLIGHT};true
+}
+pub unsafe fn spawn_once(b:*mut BattleObjectModuleAccessor,i:usize){
+ if !SPAWNED[i] && ARTICLE>=0 {SPAWNED[i]=true;ArticleModule::generate_article(b,ARTICLE,false,-1);}
+}
+pub unsafe fn catch(b:*mut BattleObjectModuleAccessor,i:usize){
+ if SPAWNED[i]{ArticleModule::remove_exist(b,ARTICLE,app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));SPAWNED[i]=false;}
+}
+pub unsafe fn reset(i:usize){RIBBONS[i]=EMPTY_RIBBON;SPAWNED[i]=false;FLIGHTS[i]=FLIGHT;CURRENT_IDS[i]=NO_BALL;}
+pub unsafe fn retire_previous(b:*mut BattleObjectModuleAccessor){
+ if let Some(i)=index(b){
+  let old=CURRENT_IDS[i];
+  // Invalidate first, so a delayed End callback cannot reset the new toss's state.
+  CURRENT_IDS[i]=NO_BALL;
+  if old!=NO_BALL && app::sv_battle_object::is_active(old){
+   let weapon=app::sv_battle_object::module_accessor(old);
+   if !weapon.is_null() && app::utility::get_category(&mut *weapon)==*BATTLE_OBJECT_CATEGORY_WEAPON
+    && WorkModule::get_int(weapon,*WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as u32==(*b).battle_object_id {
+    AttackModule::clear_all(weapon);
+    if FLIGHTS[i].effect!=0{EffectModule::kill(weapon,FLIGHTS[i].effect,true,true);}
+   }
+  }
+ }
+}
+unsafe fn owner(w:*mut BattleObjectModuleAccessor)->Option<(*mut BattleObjectModuleAccessor,usize)>{
+ let id=WorkModule::get_int(w,*WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as u32;
+ if !app::sv_battle_object::is_active(id){return None;}
+ let b=app::sv_battle_object::module_accessor(id);
+ if b.is_null() || app::utility::get_category(&mut *b)!=*BATTLE_OBJECT_CATEGORY_FIGHTER || app::utility::get_kind(&mut *b)!=*FIGHTER_KIND_DOLLY
+ || !(120..128).contains(&WorkModule::get_int(b,*FIGHTER_INSTANCE_WORK_ID_INT_COLOR)){return None;}
+ index(b).map(|i|(b,i))
+}
+unsafe extern "C" fn pre(w:&mut L2CWeaponCommon)->L2CValue{
+ StatusModule::init_settings(w.module_accessor,app::SituationKind(*SITUATION_KIND_AIR),*WEAPON_KINETIC_TYPE_NORMAL,*GROUND_CORRECT_KIND_NONE as u32,app::GroundCliffCheckKind(0),false,*WEAPON_STATUS_WORK_KEEP_FLAG_ALL_FLAG,*WEAPON_STATUS_WORK_KEEP_FLAG_ALL_INT,*WEAPON_STATUS_WORK_KEEP_FLAG_ALL_FLOAT,0);
+ 0.into()
+}
+unsafe extern "C" fn empty(_w:&mut L2CWeaponCommon)->L2CValue{0.into()}
+unsafe fn remove(w:&mut L2CWeaponCommon){
+ if let Some((_,i))=owner(w.module_accessor){
+  if CURRENT_IDS[i]==(*w.module_accessor).battle_object_id && FLIGHTS[i].effect!=0 {
+   EffectModule::kill(w.module_accessor,FLIGHTS[i].effect,true,true);FLIGHTS[i].effect=0;
+  }
+ }
+ // Hide immediately; deferred destruction must not render a reset object at origin.
+ VisibilityModule::set_whole(w.module_accessor,false);
+ AttackModule::clear_all(w.module_accessor);
+ w.clear_lua_stack();w.push_lua_stack(&mut Hash40::new_raw(0x199c462b5d).into());
+ app::sv_battle_object::notify_event_msc_cmd(w.lua_state_agent);w.clear_lua_stack();
+}
+unsafe extern "C" fn main_status(w:&mut L2CWeaponCommon)->L2CValue{
+ let b=w.module_accessor;
+ if let Some((fighter,i))=owner(b){
+  if !ours(fighter){remove(w);return 0.into();}
+  CURRENT_IDS[i]=(*b).battle_object_id;
+ }else{remove(w);return 0.into();}
+ // Terrain response is entirely handled by our ray sweeps.
+ GroundModule::correct(b,app::GroundCorrectKind(*GROUND_CORRECT_KIND_NONE));
+ GroundModule::set_collidable(b,false);
+ KineticModule::clear_speed_all(b);
+ KineticModule::unable_energy_all(b);
+ VisibilityModule::set_whole(b,true);
+ if let Some((_,i))=owner(b){if !FLIGHTS[i].detached{FLIGHTS[i].pos=BALLS[i].position;}PostureModule::set_pos(b,&FLIGHTS[i].pos);}
+ AttackModule::clear_all(b);
+ w.fastshift(L2CValue::Ptr(step as *const () as _))
+}
+unsafe fn set_hitbox(w:&mut L2CWeaponCommon){
+ AttackModule::clear_all(w.module_accessor);
+ // Each successful volley permits another 2% collision.
+ let mut a:[L2CValue;36]=std::array::from_fn(|_|L2CValue::new());
+ a[0]=0.into();a[1]=0.into();a[2]=Hash40::new("top").into();a[3]=2.0f32.into();
+ a[4]=70.into();a[5]=30.into();a[6]=0.into();a[7]=20.into();a[8]=1.5f32.into();
+ for j in 9..12{a[j]=0.0f32.into();}
+ a[15]=0.5f32.into();a[16]=1.0f32.into();a[17]=(*ATTACK_SETOFF_KIND_OFF).into();a[18]=(*ATTACK_LR_CHECK_POS).into();
+ a[19]=false.into();a[20]=0.into();a[21]=0.0f32.into();a[22]=0.into();
+ for j in 23..28{a[j]=false.into();}
+ a[28]=(*COLLISION_SITUATION_MASK_GA).into();a[29]=(*COLLISION_CATEGORY_MASK_ALL).into();a[30]=(*COLLISION_PART_MASK_ALL).into();a[31]=false.into();
+ a[32]=Hash40::new("collision_attr_normal").into();a[33]=(*ATTACK_SOUND_LEVEL_S).into();a[34]=(*COLLISION_SOUND_ATTR_PUNCH).into();a[35]=(*ATTACK_REGION_OBJECT).into();
+ let mut agent=L2CAgent::new(w.lua_state_agent);agent.clear_lua_stack();for arg in a.iter_mut(){agent.push_lua_stack(arg);}app::sv_animcmd::ATTACK(w.lua_state_agent);agent.clear_lua_stack();
+}
+unsafe extern "C" fn step(w:&mut L2CWeaponCommon)->L2CValue{
+ if let Some((b,i))=owner(w.module_accessor){
+  // An older detached object must never read the replacement ball's shared physics.
+  if CURRENT_IDS[i]!=(*w.module_accessor).battle_object_id{remove(w);return 0.into();}
+  if StatusModule::status_kind(b)==*FIGHTER_STATUS_KIND_DEAD || StatusModule::status_kind(b)==*FIGHTER_STATUS_KIND_REBIRTH{remove(w);return 0.into();}
+  if FLIGHTS[i].detached {
+   if StopModule::is_stop(w.module_accessor){return 0.into();}
+   let mut flight=FLIGHTS[i];flight.age+=1;
+   let actual=*PostureModule::pos(w.module_accessor);
+   if (actual.x-flight.pos.x).abs()>10.0 || (actual.y-flight.pos.y).abs()>10.0 {
+    skyline::println!("[TennisBall] unexpected position id={} actual=({}, {}) expected=({}, {})",CURRENT_IDS[i],actual.x,actual.y,flight.pos.x,flight.pos.y);
+   }
+   GroundModule::correct(w.module_accessor,app::GroundCorrectKind(*GROUND_CORRECT_KIND_NONE));
+   GroundModule::set_collidable(w.module_accessor,false);
+   if flight.refresh_attack{set_hitbox(w);flight.refresh_attack=false;flight.attack_started=true;}
+   if flight.age>240{remove(w);return 0.into();}
+   let old=flight.pos;
+   flight.vy=(flight.vy-0.08).max(-4.5);flight.pos.x+=flight.vx;flight.pos.y+=flight.vy;
+   // Sweep horizontally to the leading edge, then vertically to the ball's edge.
+   // Separate axes prevent a wall from being mistaken for a floor.
+   let radius=1.5;
+   if flight.vx.abs()>0.001 {
+    let side=flight.vx.signum();
+    let origin=smash::phx::Vector2f{x:old.x,y:old.y};
+    let ray=smash::phx::Vector2f{x:flight.vx+side*radius,y:0.0};
+    let mut hit=smash::phx::Vector2f{x:f32::NAN,y:f32::NAN};
+    let mut normal=smash::phx::Vector2f{x:0.0,y:0.0};
+    if GroundModule::ray_check_hit_pos_normal(w.module_accessor,&origin,&ray,&mut hit,&mut normal,true)!=0 && normal.x.abs()>0.5 && hit.x.is_finite() && hit.y.is_finite() && (hit.y-origin.y).abs()<0.1 && (hit.x-origin.x)*side>=-0.05 && (hit.x-origin.x).abs()<=ray.x.abs()+0.1 {
+     flight.pos.x=hit.x-side*(radius+0.05);flight.vx=-flight.vx*0.85;
+    }
+   }
+   if flight.vy.abs()>0.001 {
+    let side=flight.vy.signum();
+    let origin=smash::phx::Vector2f{x:flight.pos.x,y:old.y};
+    let ray=smash::phx::Vector2f{x:0.0,y:flight.vy+side*radius};
+    let mut hit=smash::phx::Vector2f{x:f32::NAN,y:f32::NAN};
+    let mut normal=smash::phx::Vector2f{x:0.0,y:0.0};
+    if GroundModule::ray_check_hit_pos_normal(w.module_accessor,&origin,&ray,&mut hit,&mut normal,true)!=0 && normal.y.abs()>0.5 && hit.x.is_finite() && hit.y.is_finite() && (hit.x-origin.x).abs()<0.1 && (hit.y-origin.y)*side>=-0.05 && (hit.y-origin.y).abs()<=ray.y.abs()+0.1 {
+     flight.pos.y=hit.y-side*(radius+0.05);flight.vy=-flight.vy*0.55;flight.vx*=0.85;
+     if side<0.0 && flight.vy<0.35{remove(w);return 0.into();}
+    }
+   }
+   PostureModule::set_pos(w.module_accessor,&flight.pos);
+   try_volley(w,i,&mut flight);
+   update_visual(w.module_accessor,&mut flight,old);
+   FLIGHTS[i]=flight;return 0.into();
+  }
+  if ours(b) && MotionModule::frame(b)<CATCH{
+   let mut flight=FLIGHTS[i];let old=flight.pos;flight.pos=BALLS[i].position;
+   if !flight.attack_started && MotionModule::frame(b)>=RELEASE{set_hitbox(w);flight.attack_started=true;}
+   if !StopModule::is_stop(w.module_accessor){update_visual(w.module_accessor,&mut flight,old);}
+   PostureModule::set_pos(w.module_accessor,&flight.pos);
+   if !StopModule::is_stop(w.module_accessor){try_volley(w,i,&mut flight);}
+   FLIGHTS[i]=flight;return 0.into();
+  }
+ }
+ remove(w);0.into()
+}
+// Rotate only by actual distance traveled; stopped frames preserve the angle.
+unsafe fn update_visual(b:*mut BattleObjectModuleAccessor,flight:&mut Flight,old:Vector3f){
+ let dx=flight.pos.x-old.x;let dy=flight.pos.y-old.y;let dz=flight.pos.z-old.z;
+ let distance=(dx*dx+dy*dy+dz*dz).sqrt();
+ if distance>0.001{flight.spin=(flight.spin+distance/1.5*57.29578)%360.0;}
+ if let Some((_,i))=owner(b){update_ribbon(b,i,flight.pos);}
+ let rotation=Vector3f{x:flight.spin,y:0.0,z:0.0};
+ ModelModule::set_joint_rotate(b,Hash40::new("rot"),&rotation,app::MotionNodeRotateCompose{_address:0},app::MotionNodeRotateOrder{_address:0});
+}
+#[derive(Clone,Copy)]
+struct Ribbon { ready:bool, positions:[Vector3f;16] }
+const EMPTY_RIBBON:Ribbon=Ribbon{ready:false,positions:[Vector3f{x:0.0,y:0.0,z:0.0};16]};
+static mut RIBBONS:[Ribbon;8]=[EMPTY_RIBBON;8];
+const TRAIL_BONES:[&str;32]=["trail000", "trail001", "trail010", "trail011", "trail020", "trail021", "trail030", "trail031", "trail040", "trail041", "trail050", "trail051", "trail060", "trail061", "trail070", "trail071", "trail080", "trail081", "trail090", "trail091", "trail100", "trail101", "trail110", "trail111", "trail120", "trail121", "trail130", "trail131", "trail140", "trail141", "trail150", "trail151"];
+unsafe fn update_ribbon(b:*mut BattleObjectModuleAccessor,i:usize,pos:Vector3f){
+ let ribbon=&mut RIBBONS[i];
+ if !ribbon.ready{ribbon.positions=[pos;16];ribbon.ready=true;}
+ else{for j in (1..16).rev(){ribbon.positions[j]=ribbon.positions[j-1];}ribbon.positions[0]=pos;}
+ // Resolve parent axes rather than assuming the weapon's facing/model orientation.
+ let mut origin=Vector3f{x:0.0,y:0.0,z:0.0};
+ ModelModule::joint_global_position(b,Hash40::new("topn"),&mut origin,true);
+ let mut axes=[origin;3];
+ for a in 0..3 {
+  let unit=Vector3f{x:if a==0{1.0}else{0.0},y:if a==1{1.0}else{0.0},z:if a==2{1.0}else{0.0}};
+  ModelModule::joint_global_position_with_offset(b,Hash40::new("topn"),&unit,&mut axes[a],true);
+  axes[a].x-=origin.x;axes[a].y-=origin.y;axes[a].z-=origin.z;
+ }
+ for j in 0..16 {
+  let p=ribbon.positions[j];let near=ribbon.positions[j.saturating_sub(1)];let far=ribbon.positions[(j+1).min(15)];
+  let dx=near.x-far.x;let dy=near.y-far.y;let len=(dx*dx+dy*dy).sqrt();
+  let width=if len>0.001{0.8*(1.0-j as f32/16.0)}else{0.0};
+  let nx=if len>0.001{-dy/len}else{0.0};let ny=if len>0.001{dx/len}else{0.0};
+  for side in 0..2 {
+   let sign=if side==0{-1.0}else{1.0};
+   let delta=Vector3f{x:p.x-pos.x+nx*width*sign,y:p.y-pos.y+ny*width*sign,z:p.z-pos.z};
+   let mut components=[0.0;3];
+   for a in 0..3{let v=axes[a];let norm=v.x*v.x+v.y*v.y+v.z*v.z;
+    if norm>0.0001{components[a]=(delta.x*v.x+delta.y*v.y+delta.z*v.z)/norm;}}
+   let local=Vector3f{x:components[0],y:components[1],z:components[2]};
+   ModelModule::set_joint_translate(b,Hash40::new(TRAIL_BONES[j*2+side]),&local,false,false);
+  }
+ }
+}
+// Custom sphere/capsule collision for live fighter hitboxes. This does not replace
+// native item damage handling and deliberately excludes other weapon/item agents.
+unsafe fn try_volley(w:&mut L2CWeaponCommon,i:usize,flight:&mut Flight){
+ if flight.guided{return;}
+ if flight.volley_cooldown>0{flight.volley_cooldown-=1;return;}
+ for entry in 0..app::Fighter::get_fighter_entry_count().min(8){
+  let id=app::Fighter::get_id_from_entry_id(entry);
+  if !app::sv_battle_object::is_active(id){continue;}
+  let fighter=app::sv_battle_object::module_accessor(id);
+  if fighter.is_null() || app::utility::get_category(&mut *fighter)!=*BATTLE_OBJECT_CATEGORY_FIGHTER{continue;}
+  for attack_id in 0..8{
+   if !AttackModule::is_attack(fighter,attack_id,false){continue;}
+   let data=AttackModule::attack_data(fighter,attack_id,false);if data.is_null(){continue;}
+   let data=&*data;
+   if !data.power.is_finite() || data.power<=0.0 || !data.size.is_finite() || data.size<=0.0 || data.size>100.0{continue;}
+   let local=Vector3f{x:data.x,y:data.y,z:data.z};
+   let mut a=Vector3f{x:0.0,y:0.0,z:0.0};
+   ModelModule::joint_global_position_with_offset(fighter,Hash40::new_raw(data.node),&local,&mut a,true);
+   let mut end=a;
+   if data.x2.is_finite() && data.y2.is_finite() && data.z2.is_finite() && (data.x2.abs()+data.y2.abs()+data.z2.abs())>0.001{
+    let offset=Vector3f{x:data.x2,y:data.y2,z:data.z2};
+    ModelModule::joint_global_position_with_offset(fighter,Hash40::new_raw(data.node),&offset,&mut end,true);
+   }
+   let dx=end.x-a.x;let dy=end.y-a.y;let dz=end.z-a.z;let length=dx*dx+dy*dy+dz*dz;
+   let t=if length>0.0001{(((flight.pos.x-a.x)*dx+(flight.pos.y-a.y)*dy+(flight.pos.z-a.z)*dz)/length).clamp(0.0,1.0)}else{0.0};
+   let distance=(flight.pos.x-a.x-t*dx).powi(2)+(flight.pos.y-a.y-t*dy).powi(2)+(flight.pos.z-a.z-t*dz).powi(2);
+   let radius=1.5+data.size*PostureModule::scale(fighter);
+   if !distance.is_finite() || distance>radius*radius{continue;}
+   let angle=if (0..=360).contains(&data.vector){data.vector as f32}else{35.0};
+   let radians=angle.to_radians();
+   // Launch away from the hitter; obtuse angles must not reverse this direction again.
+   let separation=flight.pos.x-PostureModule::pos_x(fighter);
+   let direction=if separation.abs()>0.1{separation.signum()}else{PostureModule::lr(fighter)};
+   flight.detached=true;flight.guided=false;flight.vx=direction*4.5*radians.cos().abs();flight.vy=4.5*radians.sin();
+   flight.age=0;flight.born=0;flight.volley_cooldown=12;
+   BALLS[i].detached=true;
+   TeamModule::set_team(w.module_accessor,TeamModule::team_no(fighter) as i32,true);TeamModule::set_team_owner_id(w.module_accessor,id);
+   set_hitbox(w);return;
+  }
+ }
+}
+unsafe extern "C" fn end_status(w:&mut L2CWeaponCommon)->L2CValue{
+ if let Some((_,i))=owner(w.module_accessor){
+  if CURRENT_IDS[i]!=(*w.module_accessor).battle_object_id{return 0.into();}
+  if FLIGHTS[i].effect!=0{EffectModule::kill(w.module_accessor,FLIGHTS[i].effect,true,true);}
+  reset(i);
+ }
+ 0.into()
+}
+pub fn install(){unsafe{
+ // This Smashline release deduplicates by original owner/kind; Mario is already the dice.
+ ARTICLE=4+smashline::clone_weapon("luigi",*WEAPON_KIND_LUIGI_FIREBALL,"dolly","tossball",false);
+ Agent::new("dolly_tossball")
+ .status(Pre,0,pre).status(Init,0,empty).status(Main,0,main_status).status(Exec,0,empty).status(End,0,end_status).install();
+}}

@@ -1,0 +1,101 @@
+use smash::app::{self,lua_bind::*,BattleObjectModuleAccessor};
+use smash::lib::{lua_const::*,L2CValue};
+use smash::lua2cpp::{L2CFighterCommon,L2CAgentBase};
+use smash::phx::{Hash40,Vector3f};
+use smashline::*;
+
+const RELEASE:f32=15.0; // Blender 16
+const CATCH:f32=82.0; // Blender 83
+const HEIGHT:f32=25.0;
+#[derive(Copy,Clone)]
+struct Ball { handle:u32, launched:bool, offset:Vector3f, situation:i32 }
+const EMPTY:Ball=Ball{handle:0,launched:false,offset:Vector3f{x:0.0,y:0.0,z:0.0},situation:-1};
+static mut BALLS:[Ball;8]=[EMPTY;8];
+unsafe fn index(b:*mut BattleObjectModuleAccessor)->Option<usize>{
+ let i=WorkModule::get_int(b,*FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+ if (0..8).contains(&i){Some(i as usize)}else{None}
+}
+unsafe fn ours(b:*mut BattleObjectModuleAccessor)->bool{
+ !b.is_null() && app::utility::get_category(&mut *b)==*BATTLE_OBJECT_CATEGORY_FIGHTER
+ && app::utility::get_kind(&mut *b)==*FIGHTER_KIND_DOLLY
+ && (120..128).contains(&WorkModule::get_int(b,*FIGHTER_INSTANCE_WORK_ID_INT_COLOR))
+ && MotionModule::motion_kind(b)==Hash40::new("waluigi_ball_toss").hash
+}
+unsafe fn cleanup(b:*mut BattleObjectModuleAccessor){
+ if let Some(i)=index(b){if BALLS[i].handle!=0{EffectModule::kill(b,BALLS[i].handle,true,true);} BALLS[i]=EMPTY;}
+}
+unsafe fn physics(b:*mut BattleObjectModuleAccessor,s:i32){
+ if s==*SITUATION_KIND_GROUND{
+  GroundModule::correct(b,app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
+  KineticModule::change_kinetic(b,*FIGHTER_KINETIC_TYPE_GROUND_STOP);
+ }else{
+  GroundModule::correct(b,app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
+  KineticModule::change_kinetic(b,*FIGHTER_KINETIC_TYPE_FALL);
+ }
+ if let Some(i)=index(b){BALLS[i].situation=s;}
+}
+unsafe extern "C" fn pre(f:&mut L2CFighterCommon)->L2CValue{
+ StatusModule::init_settings(f.module_accessor,app::SituationKind(*SITUATION_KIND_NONE),*FIGHTER_KINETIC_TYPE_UNIQ,*GROUND_CORRECT_KIND_KEEP as u32,app::GroundCliffCheckKind(*GROUND_CLIFF_CHECK_KIND_NONE),true,*FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_FLAG,*FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_INT,*FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_FLOAT,0);
+ FighterStatusModuleImpl::set_fighter_status_data(f.module_accessor,false,*FIGHTER_TREADED_KIND_NO_REAC,false,false,false,(*FIGHTER_LOG_MASK_FLAG_ATTACK_KIND_SPECIAL_LW|*FIGHTER_LOG_MASK_FLAG_ACTION_CATEGORY_ATTACK|*FIGHTER_LOG_MASK_FLAG_ACTION_TRIGGER_ON) as u64,0,*FIGHTER_POWER_UP_ATTACK_BIT_SPECIAL_LW as u32,0);
+ 0.into()
+}
+unsafe extern "C" fn empty_status(_f:&mut L2CFighterCommon)->L2CValue{0.into()}
+unsafe extern "C" fn empty_acmd(_f:&mut L2CAgentBase){}
+unsafe extern "C" fn end(f:&mut L2CFighterCommon)->L2CValue{cleanup(f.module_accessor);0.into()}
+unsafe extern "C" fn start(f:&mut L2CFighterCommon)->L2CValue{
+ let b=f.module_accessor;
+ cleanup(b);AttackModule::clear_all(b);
+ physics(b,StatusModule::situation_kind(b));
+ MotionModule::change_motion(b,Hash40::new("waluigi_ball_toss"),0.0,1.0,false,0.0,false,false);
+ f.sub_shift_status_main(L2CValue::Ptr(toss_loop as *const () as _))
+}
+unsafe extern "C" fn toss_loop(f:&mut L2CFighterCommon)->L2CValue{
+ let b=f.module_accessor;
+ if MotionModule::is_end(b){
+  let next=if StatusModule::situation_kind(b)==*SITUATION_KIND_GROUND{*FIGHTER_STATUS_KIND_WAIT}else{*FIGHTER_STATUS_KIND_FALL};
+  f.change_status(next.into(),false.into());return 1.into();
+ }
+ let i=match index(b){Some(i)=>i,None=>return 0.into()};
+ let situation=StatusModule::situation_kind(b);
+ if situation!=BALLS[i].situation{physics(b,situation);}
+ let frame=MotionModule::frame(b);
+ let mut hand=Vector3f{x:0.0,y:0.0,z:0.0};
+ ModelModule::joint_global_position(b,Hash40::new("havel"),&mut hand,true);
+ let root=*PostureModule::pos(b);
+ if frame>=RELEASE && !BALLS[i].launched{
+  BALLS[i].offset=Vector3f{x:hand.x-root.x,y:hand.y-root.y,z:hand.z-root.z};BALLS[i].launched=true;
+ }
+ let mut pos=hand;
+ if frame>=RELEASE && frame<CATCH{
+  let t=(frame-RELEASE)/(CATCH-RELEASE);let a=BALLS[i].offset;
+  pos=Vector3f{x:(root.x+a.x)*(1.0-t)+hand.x*t,y:(root.y+a.y)*(1.0-t)+hand.y*t+4.0*HEIGHT*t*(1.0-t),z:(root.z+a.z)*(1.0-t)+hand.z*t};
+ }
+ if BALLS[i].handle==0{
+  let zero=Vector3f{x:0.0,y:0.0,z:0.0};
+  // Common visual only: no item, article, hitbox, shield, or damage behavior.
+  let handle=EffectModule::req(b,Hash40::new("sys_shield"),&pos,&zero,0.18,0,-1,false,0) as u32;
+  BALLS[i].handle=handle;
+  if handle!=0{EffectModule::set_frame(b,handle,5.0);EffectModule::set_rate(b,handle,0.0);EffectModule::set_rgb(b,handle,0.6,0.2,1.0);}
+ }
+ if BALLS[i].handle!=0{EffectModule::set_pos(b,BALLS[i].handle,&pos);}
+ 0.into()
+}
+// The original Waluigi plugin offers an unconditional jump cancel during SPECIAL_LW.
+// Block only those requests during our toss; damage/death transitions remain available.
+#[skyline::hook(replace=StatusModule::change_status_request_from_script)]
+unsafe fn prevent_old_jump(b:*mut BattleObjectModuleAccessor,status:i32,arg:bool)->u64{
+ if ours(b) && (status==*FIGHTER_STATUS_KIND_JUMP_SQUAT || status==*FIGHTER_STATUS_KIND_JUMP_AERIAL){return 0;}
+ original!()(b,status,arg)
+}
+#[skyline::main(name="waluigi_ball_toss")]
+pub fn main(){
+ skyline::install_hooks!(prevent_old_jump);
+ Agent::new("dolly").set_costume((120..128).collect())
+ .status(Pre,*FIGHTER_STATUS_KIND_SPECIAL_LW,pre)
+ .status(Init,*FIGHTER_STATUS_KIND_SPECIAL_LW,empty_status)
+ .status(Main,*FIGHTER_STATUS_KIND_SPECIAL_LW,start)
+ .status(Exec,*FIGHTER_STATUS_KIND_SPECIAL_LW,empty_status)
+ .status(End,*FIGHTER_STATUS_KIND_SPECIAL_LW,end)
+ .status(Exit,*FIGHTER_STATUS_KIND_SPECIAL_LW,empty_status)
+ .game_acmd("game_waluigiballtoss",empty_acmd,Priority::High).install();
+}

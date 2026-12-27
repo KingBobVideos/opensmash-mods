@@ -1,0 +1,189 @@
+{
+  "attack11": [
+    {
+      "first": 4,
+      "last": 7,
+      "damage": 2.2,
+      "angle": 78,
+      "growth": 25,
+      "base": 18,
+      "radius": 3.6,
+      "height": 7.1,
+      "near": 4.0,
+      "far": 13.6,
+      "bone": "top"
+    }
+  ],
+  "attack12": [
+    {
+      "first": 3,
+      "last": 6,
+      "damage": 1.7,
+      "angle": 78,
+      "growth": 25,
+      "base": 18,
+      "radius": 3.7,
+      "height": 7.3,
+      "near": 4.0,
+      "far": 14.5,
+      "bone": "top"
+    }
+  ],
+  "attack13": [
+    {
+      "first": 7,
+      "last": 11,
+      "damage": 4.0,
+      "angle": 68,
+      "growth": 80,
+      "base": 60,
+      "radius": 4.3,
+      "height": 8.0,
+      "near": 4.0,
+      "far": 15.0,
+      "bone": "top"
+    }
+  ],
+  "attacklw3": [
+    {
+      "first": 5,
+      "last": 9,
+      "damage": 2.2,
+      "angle": 85,
+      "growth": 18,
+      "base": 14,
+      "radius": 3.4,
+      "height": 3.5,
+      "near": 3.5,
+      "far": 15.0,
+      "bone": "top"
+    },
+    {
+      "first": 17,
+      "last": 21,
+      "damage": 1.7,
+      "angle": 85,
+      "growth": 18,
+      "base": 14,
+      "radius": 3.5,
+      "height": 3.6,
+      "near": 3.5,
+      "far": 15.0,
+      "bone": "top"
+    },
+    {
+      "first": 32,
+      "last": 38,
+      "damage": 4.0,
+      "angle": 74,
+      "growth": 80,
+      "base": 60,
+      "radius": 4.1,
+      "height": 4.3,
+      "near": 3.5,
+      "far": 15.6,
+      "bone": "top"
+    }
+  ],
+  "attackdash": [
+    {
+      "first": 7,
+      "last": 14,
+      "damage": 15.0,
+      "angle": 45,
+      "growth": 61,
+      "base": 80,
+      "radius": 7.0,
+      "height": 8.6,
+      "near": 5.5,
+      "far": 5.5,
+      "bone": "top"
+    },
+    {
+      "first": 15,
+      "last": 18,
+      "damage": 11.0,
+      "angle": 45,
+      "growth": 55,
+      "base": 80,
+      "radius": 5.2,
+      "height": 8.6,
+      "near": 4.6,
+      "far": 4.6,
+      "bone": "top"
+    }
+  ],
+  "attackairn": [
+    {
+      "first": 7,
+      "last": 8,
+      "damage": 12.0,
+      "angle": 60,
+      "growth": 95,
+      "base": 40,
+      "radius": 10.0,
+      "height": 12.0,
+      "near": 0.0,
+      "far": 0.0,
+      "bone": "top"
+    },
+    {
+      "first": 9,
+      "last": 29,
+      "damage": 7.0,
+      "angle": 80,
+      "growth": 95,
+      "base": 40,
+      "radius": 6.0,
+      "height": 8.0,
+      "near": 0.0,
+      "far": 0.0,
+      "bone": "top"
+    }
+  ],
+  "attackairhi": [
+    {
+      "first": 8,
+      "last": 18,
+      "damage": 13.0,
+      "angle": 85,
+      "growth": 91,
+      "base": 39,
+      "radius": 5.8,
+      "height": 18.7,
+      "near": -2.0,
+      "far": 2.0,
+      "bone": "top"
+    }
+  ],
+  "attackairlw": [
+    {
+      "first": 16,
+      "last": 61,
+      "damage": 12.0,
+      "angle": 270,
+      "growth": 77,
+      "base": 22,
+      "radius": 5.7,
+      "height": 2.6,
+      "near": -1.0,
+      "far": -1.0,
+      "bone": "top"
+    }
+  ],
+  "landingairlw": [
+    {
+      "first": 1,
+      "last": 3,
+      "damage": 3.0,
+      "angle": 72,
+      "growth": 70,
+      "base": 42,
+      "radius": 3.0,
+      "height": 2.0,
+      "near": -8.0,
+      "far": 8.0,
+      "bone": "top"
+    }
+  ]
+}

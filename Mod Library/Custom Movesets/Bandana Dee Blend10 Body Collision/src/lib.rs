@@ -1,0 +1,256 @@
+use smash::app::{self, lua_bind::*, BattleObjectModuleAccessor};
+use smash::lib::{lua_const::*, L2CAgent, L2CValue};
+use std::io::Write;
+use smash::lua2cpp::L2CFighterCommon;
+struct FinishState { object: u32, done: bool, source: Vec<L2CValue> }
+static mut FINISH: [Option<FinishState>; 8] = [const { None }; 8];
+static mut FINISH_REPLAY: bool = false;
+unsafe fn slot(boma: *mut BattleObjectModuleAccessor) -> Option<usize> {
+    let i = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+    if (0..8).contains(&i) { Some(i as usize) } else { None }
+}
+fn finishing_args(args: &mut [L2CValue]) {
+    // Meta Knight SpecialSEnd's launch values, with Dee's geometry retained.
+    args[3] = 3.0f32.into();
+    args[4] = 40.into();
+    args[5] = 185.0f32.into();
+    args[6] = 0.into();
+    args[7] = 40.into();
+    args[22] = 0.0f32.into();
+}
+
+
+
+
+
+// Original geometry, lifetime and hitlag; multihit damage, rehit and knockback tuning.
+const REHIT_FRAMES: f32 = 4.0;
+const DAMAGE_PER_HIT: f32 = 2.0;
+static mut LOGGED: u32 = 0;
+const FIELDS: [&str; 36] = ["id", "part", "bone", "damage", "angle", "kbg", "fkb", "bkb", "size", "x", "y", "z", "x2", "y2", "z2", "hitlag", "sdi", "setoff", "lr_check", "set_weight", "shield_damage", "trip", "rehit", "reflectable", "absorbable", "flinchless", "disable_hitlag", "direct", "situation", "category", "collision_part", "friendly_fire", "attribute", "sound_level", "sound_attribute", "region"];
+
+unsafe fn applies(boma: *mut BattleObjectModuleAccessor) -> bool {
+    if boma.is_null() || app::utility::get_category(&mut *boma) != *BATTLE_OBJECT_CATEGORY_FIGHTER { return false; }
+    if app::utility::get_kind(&mut *boma) != *FIGHTER_KIND_EDGE { return false; }
+    if !(120..128).contains(&WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_COLOR)) { return false; }
+    let motion = MotionModule::motion_kind(boma);
+    ["special_lw", "special_lw_hit", "special_lw_end", "special_air_lw", "special_air_lw_hit", "special_air_lw_end"]
+        .iter().any(|name| motion == smash::hash40(name))
+}
+
+unsafe fn record(boma: *mut BattleObjectModuleAccessor, text: &str) {
+    if LOGGED >= 128 { return; }
+    LOGGED += 1;
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true)
+        .open("sd:/ultimate/bandana-original-down-b.txt") {
+        let _ = writeln!(file, "motion=0x{:x} frame={:.2}\n{}", MotionModule::motion_kind(boma), MotionModule::frame(boma), text);
+    }
+}
+
+#[skyline::hook(replace = app::sv_animcmd::ATTACK)]
+unsafe fn attack(lua_state: u64) {
+    if FINISH_REPLAY { original!()(lua_state); return; }
+    let boma = app::sv_system::battle_object_module_accessor(lua_state);
+    if !applies(boma) { original!()(lua_state); return; }
+    settle_aerial_landing(boma);
+    let mut agent = L2CAgent::new(lua_state);
+    let mut args: Vec<L2CValue> = (1..=36).map(|i| agent.pop_lua_stack(i)).collect();
+    // Record unmodified arguments. These are observed engine commands, not recovered Rust source.
+    if LOGGED < 128 {
+        let mut text = String::from("ORIGINAL ATTACK\n");
+        for (name, value) in FIELDS.iter().zip(args.iter()) {
+            text.push_str(&format!("  {} = {:?}\n", name, value));
+        }
+        record(boma, &text);
+    }
+    // Inspired by Meta Knight SpecialSDrill hitbox 5 (365/50/0/25).
+    // No recreated hitboxes, artificial hit cap, or changes to original clears.
+    args[3] = DAMAGE_PER_HIT.into();
+    args[4] = 365.into();
+    args[5] = 50.0f32.into();
+    args[6] = 0.into();
+    args[7] = 25.into();
+    args[15] = (args[15].get_num() * 1.75).into(); // Hitlag, not hitstun.
+    args[22] = REHIT_FRAMES.into();
+    // Capture main ground/air hitboxes. Reuse the existing landing hitbox as a finisher.
+    if main_finish_scope(boma) && args[0].get_int() == 0 {
+        if let Some(i) = slot(boma) {
+            let object = (*boma).battle_object_id;
+            if FINISH[i].as_ref().map_or(true, |s| s.object != object) {
+                FINISH[i] = Some(FinishState { object, done: false, source: Vec::new() });
+            }
+            FINISH[i].as_mut().unwrap().source = args.clone();
+        }
+    }
+    // The original floor-ray branch starts this landing motion BEFORE setting
+    // GROUND. Its frame-zero ATTACK must not depend on that later situation write.
+    if MotionModule::motion_kind(boma) == smash::hash40("special_air_lw_end") {
+        finishing_args(&mut args);
+        if args[0].get_int() == 0 {
+            AttackModule::clear_all(boma); // Fresh collision record after the aerial drill.
+        }
+        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open("sd:/ultimate/bandana-finisher.txt") {
+            let _ = writeln!(file, "Landing finisher: original end-motion hitbox reused, object={}", (*boma).battle_object_id);
+        }
+    }
+    agent.clear_lua_stack();
+    for value in args.iter_mut() { agent.push_lua_stack(value); }
+    original!()(lua_state);
+}
+
+// Observation only: all original clear commands execute immediately and unchanged.
+#[skyline::hook(replace = AttackModule::clear_all)]
+unsafe fn clear_all(boma: *mut BattleObjectModuleAccessor) -> u64 {
+    if applies(boma) { record(boma, "ORIGINAL clear_all()"); }
+    original!()(boma)
+}
+#[skyline::hook(replace = AttackModule::clear)]
+unsafe fn clear(boma: *mut BattleObjectModuleAccessor, id: i32, keep: bool) -> u64 {
+    if applies(boma) { record(boma, &format!("ORIGINAL clear(id={}, keep={})", id, keep)); }
+    original!()(boma, id, keep)
+}
+
+// Energy commands take an energy ID followed by one or two scalar components.
+// Preserve the original arity (gravity has only one component).
+unsafe fn scale_energy_command(lua_state: u64, label: &str) -> bool {
+    let boma = app::sv_system::battle_object_module_accessor(lua_state);
+    if !applies(boma) { return false; }
+    let mut agent = L2CAgent::new(lua_state);
+    let mut energy = agent.pop_lua_stack(1);
+    let a = agent.pop_lua_stack(2);
+    let b = agent.pop_lua_stack(3);
+    let has_b = b.val_type != smash::lib::L2CValueType::Void;
+    let motion = MotionModule::motion_kind(boma);
+    let aerial = ["special_air_lw", "special_air_lw_hit", "special_air_lw_end"].iter().any(|name| motion == smash::hash40(name));
+    let movement_finished = main_finish_scope(boma) && MotionModule::frame(boma) >= 40.0;
+    let control = energy.get_int() as i32 == *FIGHTER_KINETIC_ENERGY_ID_CONTROL;
+    let scale = if movement_finished && control { 0.0 } else if aerial { 0.65 } else { 0.6 };
+    record(boma, &format!("{} energy={:?} original=({:?},{:?}) scale={}", label, energy, a, b, scale));
+    agent.clear_lua_stack();
+    agent.push_lua_stack(&mut energy);
+    agent.push_lua_stack(&mut (a.get_num()*scale).into());
+    if has_b { agent.push_lua_stack(&mut (b.get_num()*scale).into()); }
+    true
+}
+#[skyline::hook(replace = app::sv_kinetic_energy::set_speed)]
+unsafe fn kinetic_speed(lua_state: u64) {
+    let boma = app::sv_system::battle_object_module_accessor(lua_state);
+    // After the burst, stop forcing a constant dive speed. Gravity handles falling.
+    if main_finish_scope(boma) && MotionModule::frame(boma) >= 40.0
+        && StatusModule::situation_kind(boma) == *SITUATION_KIND_AIR {
+        let mut agent = L2CAgent::new(lua_state);
+        if agent.pop_lua_stack(1).get_int() as i32 == *FIGHTER_KINETIC_ENERGY_ID_GRAVITY {
+            let gravity = KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY)
+                as *mut app::FighterKineticEnergyGravity;
+            let accel = WorkModule::get_param_float(boma, smash::hash40("air_accel_y"), 0);
+            if !gravity.is_null() && accel.is_finite() && accel > 0.0 {
+                FighterKineticEnergyGravity::set_accel(gravity, -accel);
+            }
+            agent.clear_lua_stack();
+            return;
+        }
+    }
+    scale_energy_command(lua_state, "KINETIC_SPEED");
+    original!()(lua_state);
+}
+#[skyline::hook(replace = app::sv_kinetic_energy::set_accel)]
+unsafe fn kinetic_accel(lua_state: u64) {
+    scale_energy_command(lua_state, "KINETIC_ACCEL");
+    original!()(lua_state);
+}
+#[skyline::main(name = "bandana_hitstun")]
+pub fn main() {
+    skyline::install_hooks!(attack, clear_all, clear, kinetic_speed, kinetic_accel, down_b_jostle);
+    smashline::Agent::new("edge").set_costume((120..128).collect()).on_line(smashline::Main, finish_frame).install();
+}
+
+unsafe fn main_finish_scope(boma: *mut BattleObjectModuleAccessor) -> bool {
+    let motion = MotionModule::motion_kind(boma);
+    applies(boma) && (motion == smash::hash40("special_lw") || motion == smash::hash40("special_air_lw"))
+}
+unsafe extern "C" fn finish_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.module_accessor;
+    jump_turnaround(boma);
+    settle_aerial_landing(boma);
+    let Some(i) = slot(boma) else { return; };
+    if !main_finish_scope(boma) { FINISH[i] = None; return; }
+    JostleModule::set_status(boma, true);
+    let Some(state) = FINISH[i].as_mut() else { return; };
+    if state.object != (*boma).battle_object_id { FINISH[i] = None; return; }
+    let frame = MotionModule::frame(boma);
+    if state.done || state.source.is_empty() || frame < 42.0 || frame >= 45.0 || StopModule::is_stop(boma) { return; }
+    state.done = true; // Set before engine calls; hitlag must not recreate the finisher.
+    let mut args = state.source.clone();
+    finishing_args(&mut args);
+    AttackModule::clear_all(boma); // Fresh hit record so the last drill hit cannot block it.
+    let mut agent = L2CAgent::new(fighter.lua_state_agent);
+    agent.clear_lua_stack();
+    for arg in args.iter_mut() { agent.push_lua_stack(arg); }
+    FINISH_REPLAY = true;
+    app::sv_animcmd::ATTACK(fighter.lua_state_agent);
+    FINISH_REPLAY = false;
+    agent.clear_lua_stack();
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open("sd:/ultimate/bandana-finisher.txt") {
+        let _ = writeln!(file, "Main finisher emitted: frame={} object={}", frame, (*boma).battle_object_id);
+    }
+    record(boma, "FINISHER: damage=3 angle=40 kbg=185 bkb=40 rehit=0; original clear at45 retained");
+}
+
+// Use ordinary non-damaging body collision during the travelling down-B motions.
+// Preserve all original collision-setting requests outside those motions.
+#[skyline::hook(replace = JostleModule::set_status)]
+unsafe fn down_b_jostle(boma: *mut BattleObjectModuleAccessor, enabled: bool) {
+    original!()(boma, if main_finish_scope(boma) { true } else { enabled });
+}
+
+#[derive(Clone, Copy)]
+struct JumpState { object: u32, count: i32, status: i32, frame: f32 }
+static mut JUMPS: [Option<JumpState>; 8] = [None; 8];
+static mut TRANSITION_LOGGED: u32 = 0;
+unsafe fn transition_log(text: &str) {
+    if TRANSITION_LOGGED >= 48 { return; }
+    TRANSITION_LOGGED += 1;
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true)
+        .open("sd:/ultimate/bandana-jump-landing.txt") {
+        let _ = writeln!(file, "{}", text);
+    }
+}
+unsafe fn jump_turnaround(boma: *mut BattleObjectModuleAccessor) {
+    // This callback is registered only for Edge's Bandana Dee costumes 120..127.
+    let Some(i) = slot(boma) else { return; };
+    if StopModule::is_stop(boma) { return; }
+    let now = JumpState { object: (*boma).battle_object_id,
+        count: WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT),
+        status: StatusModule::status_kind(boma), frame: MotionModule::frame(boma) };
+    let jumping = now.status == *FIGHTER_STATUS_KIND_JUMP_AERIAL || now.status == *FIGHTER_STATUS_KIND_FLY;
+    let new_jump = JUMPS[i].map_or(false, |old| old.object == now.object
+        && (now.count > old.count || now.status != old.status
+            || (now.frame < 2.0 && old.frame > now.frame + 1.0)));
+    JUMPS[i] = Some(now);
+    if !jumping || !new_jump || StatusModule::situation_kind(boma) != *SITUATION_KIND_AIR { return; }
+    let stick = ControlModule::get_stick_x(boma);
+    let lr = PostureModule::lr(boma);
+    if stick * lr < -0.3 {
+        PostureModule::reverse_lr(boma);
+        PostureModule::update_rot_y_lr(boma);
+    }
+    transition_log(&format!("Air jump object={} count={} status={} stick={} facing_before={} facing_after={}",
+        now.object, now.count, now.status, stick, lr, PostureModule::lr(boma)));
+}
+unsafe fn settle_aerial_landing(boma: *mut BattleObjectModuleAccessor) {
+    if !applies(boma) || MotionModule::motion_kind(boma) != smash::hash40("special_air_lw_end") { return; }
+    // Original code switches to this landing animation and sets GROUND once,
+    // but leaves its air ground-correction mode in place. Attach to the floor
+    // for the existing recovery; its original status loop already exits to WAIT.
+    // Never mark a fighter grounded without floor contact or an existing ground situation.
+    let situation = StatusModule::situation_kind(boma);
+    if situation != *SITUATION_KIND_GROUND
+        && !GroundModule::is_touch(boma, *GROUND_TOUCH_FLAG_DOWN as u32) { return; }
+    StatusModule::set_keep_situation_air(boma, false);
+    GroundModule::correct(boma, app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
+    if situation != *SITUATION_KIND_GROUND {
+        StatusModule::set_situation_kind(boma, app::SituationKind(*SITUATION_KIND_GROUND), true);
+        transition_log(&format!("Aerial down-B floor contact corrected: object={} frame={}",
+            (*boma).battle_object_id, MotionModule::frame(boma)));
+    }
+}

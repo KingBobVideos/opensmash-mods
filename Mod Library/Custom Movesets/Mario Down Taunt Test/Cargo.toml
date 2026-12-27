@@ -1,0 +1,21 @@
+[package]
+name = "mario_taunt_test"
+version = "0.1.0"
+edition = "2021"
+
+[package.metadata.skyline]
+titleid = "01006A800016E000"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+skyline = { git = "https://github.com/ultimate-research/skyline-rs" }
+skyline_smash = { git = "https://github.com/ultimate-research/skyline-smash", features = ["weak_l2cvalue"] }
+smash_script = { git = "https://github.com/WuBoytH/smash-script", branch = "development" }
+smashline = { path = "../smashline-source/smashline-1.6.6/crates/smashline" }
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1

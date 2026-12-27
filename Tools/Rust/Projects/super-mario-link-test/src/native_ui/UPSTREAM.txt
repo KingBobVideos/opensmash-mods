@@ -1,0 +1,4 @@
+Native UI helpers adapted from Raytwo/ARCropolis v4.1.1, commit fafcfea (GPL-3.0).
+Stock ARCropolis binary, loader and resources remain unchanged.
+EIA owns a nested configuration screen and hooks only game scene-table registration/removal.
+No filesystem, NRO loading, preset manager, updater or ARCropolis configuration code is copied into this plugin.

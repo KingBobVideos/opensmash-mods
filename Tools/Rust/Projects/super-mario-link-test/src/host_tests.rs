@@ -1,0 +1,33 @@
+#![allow(dead_code)]
+#[macro_use]
+mod diagnostics;
+mod performance_tests;
+mod result_costume;
+mod article_costume;
+mod shared_resource;
+mod config;
+mod options;
+mod live_settings;
+mod regression_30_tests;
+mod hud_costume;
+mod policy;
+mod runtime;
+mod menu_protocol;
+mod lineup;
+mod menu_settings;
+mod swap_input;
+mod swap_button_filter;
+mod swap_feedback;
+mod grab_swap;
+mod egg_swap;
+mod css_state;
+mod css_labels;
+mod css_ready;
+mod css_match;
+mod css_preferences;
+mod native_compat;
+mod release_startup_tests;
+mod retained_state;
+mod recovery_budget;
+mod regression_27_tests;
+mod regression_271_tests;

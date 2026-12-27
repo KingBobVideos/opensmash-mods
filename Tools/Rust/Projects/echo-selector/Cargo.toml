@@ -1,0 +1,30 @@
+[package]
+name = "echo_selector"
+version = "3.0.0"
+edition = "2021"
+
+[package.metadata.skyline]
+titleid = "01006A800016E000"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = []
+opensmash = []
+# Development-only: synchronous detailed tracing, excluded from normal releases.
+verbose-trace = []
+# Targeted Ready investigation; no frame-by-frame battle logging.
+ready-trace = []
+
+[dependencies]
+skyline = { git = "https://github.com/ultimate-research/skyline-rs" }
+skyline_smash = { git = "https://github.com/ultimate-research/skyline-smash", features = ["weak_l2cvalue"] }
+
+[patch.crates-io]
+skyline = { git = "https://github.com/ultimate-research/skyline-rs" }
+
+[profile.release]
+lto = true
+panic = "abort"
+opt-level = 3
